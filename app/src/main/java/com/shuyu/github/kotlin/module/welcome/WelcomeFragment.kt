@@ -2,6 +2,7 @@ package com.shuyu.github.kotlin.module.welcome
 
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.view.View
 import com.shuyu.github.kotlin.R
 import com.shuyu.github.kotlin.common.config.AppConfig
@@ -32,6 +33,14 @@ class WelcomeFragment : BaseFragment<FragmentWelcomeBinding>() {
      */
     private var accessTokenStorage by GSYPreference(AppConfig.ACCESS_TOKEN, "")
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val goNextRunnable = Runnable {
+        val currentView = view
+        if (isAdded && currentView != null) {
+            goNext(currentView)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
     }
@@ -51,11 +60,14 @@ class WelcomeFragment : BaseFragment<FragmentWelcomeBinding>() {
         binding!!.welcomeAnimation.speed = 5.0f
 
         //两秒后跳转下一页
-        Handler().postDelayed({
-            goNext(view)
-        }, 2000)
+        handler.postDelayed(goNextRunnable, 2000)
 
 
+    }
+
+    override fun onDestroyView() {
+        handler.removeCallbacks(goNextRunnable)
+        super.onDestroyView()
     }
 
     private fun goNext(view: View) {
